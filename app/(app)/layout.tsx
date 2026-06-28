@@ -18,7 +18,7 @@ export default async function AppLayout({
   const session = parseSessionCookie(cookieStore.get(AUTH_COOKIE_NAME)?.value);
 
   if (!session) {
-    redirect("/login");
+    redirect("/login?next=/dashboard");
   }
 
   return (
