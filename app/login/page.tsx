@@ -1,7 +1,23 @@
-import { Button } from "@/components/ui/button";
+import { cookies } from "next/headers";
+import { redirect } from "next/navigation";
+import { LoginForm } from "@/components/auth/login-form";
 import { Card } from "@/components/ui/card";
+import { AUTH_COOKIE_NAME, parseSessionCookie } from "@/lib/auth/session";
 
-export default function LoginPage() {
+export default async function LoginPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ next?: string }>;
+}) {
+  const cookieStore = await cookies();
+  const session = parseSessionCookie(cookieStore.get(AUTH_COOKIE_NAME)?.value);
+  const { next } = await searchParams;
+  const nextPath = next ?? "/dashboard";
+
+  if (session) {
+    redirect(nextPath);
+  }
+
   return (
     <main className="flex min-h-screen items-center justify-center bg-[radial-gradient(circle_at_top,#e0f2fe,transparent_35%),linear-gradient(180deg,#f8fafc_0%,#eef2ff_100%)] px-4 py-12">
       <Card className="w-full max-w-md">
@@ -9,21 +25,15 @@ export default function LoginPage() {
           TaskFlow
         </p>
         <h1 className="mt-4 text-3xl font-semibold text-slate-950">
-          Work moves fast here
+          Sign in to your workspace
         </h1>
         <p className="mt-3 text-sm leading-6 text-slate-600">
-          The authenticated login experience is landing next. For now, this
-          route anchors the auth flow and design system.
+          Use your team credentials to access dashboards, activity, and project
+          workflows.
         </p>
 
-        <div className="mt-8 rounded-2xl border border-dashed border-slate-300 bg-slate-50 px-4 py-5 text-sm text-slate-600">
-          Demo workspace shell and fake API are ready for feature work.
-        </div>
-
         <div className="mt-8">
-          <Button asChild href="/dashboard" className="w-full">
-            Preview dashboard shell
-          </Button>
+          <LoginForm nextPath={nextPath} />
         </div>
       </Card>
     </main>
