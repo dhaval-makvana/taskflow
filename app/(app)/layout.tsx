@@ -5,6 +5,7 @@ import { AUTH_COOKIE_NAME, parseSessionCookie } from "@/lib/auth/session";
 
 const navItems = [
   { href: "/dashboard", label: "Dashboard" },
+  { href: "/search", label: "Search" },
   { href: "#projects", label: "Projects" },
   { href: "#inbox", label: "Inbox" },
 ];
