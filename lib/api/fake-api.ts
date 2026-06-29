@@ -4,12 +4,19 @@ export type DashboardSummary = {
     value: string;
     change: string;
   }>;
+  widgets: Array<{
+    id: string;
+    label: string;
+    value: string;
+    tone: "sky" | "amber" | "emerald";
+  }>;
   activity: Array<{
     id: string;
     title: string;
     meta: string;
     time: string;
   }>;
+  nextPage: number | null;
 };
 
 export type LoginPayload = {
@@ -45,7 +52,32 @@ const summary: DashboardSummary = {
     { label: "Deploy lead time", value: "3.8h", change: "-18% vs last sprint" },
     { label: "Support escalations", value: "9", change: "2 need triage" },
   ],
-  activity: [
+  widgets: [
+    {
+      id: "widget-1",
+      label: "Sprint health",
+      value: "87%",
+      tone: "sky",
+    },
+    {
+      id: "widget-2",
+      label: "Blocked tasks",
+      value: "14",
+      tone: "amber",
+    },
+    {
+      id: "widget-3",
+      label: "Resolved this week",
+      value: "43",
+      tone: "emerald",
+    },
+  ],
+  activity: [],
+  nextPage: 2,
+};
+
+const dashboardActivity = [
+  [
     {
       id: "activity-1",
       title: "Payments API migration moved to In Review",
@@ -65,7 +97,27 @@ const summary: DashboardSummary = {
       time: "1h ago",
     },
   ],
-};
+  [
+    {
+      id: "activity-4",
+      title: "Mobile app bug bash notes merged into planning board",
+      meta: "Mike Johnson linked 8 tickets to the release train",
+      time: "2h ago",
+    },
+    {
+      id: "activity-5",
+      title: "Ops readiness doc updated with new rollback steps",
+      meta: "Priya Sharma requested final sign-off from SRE",
+      time: "3h ago",
+    },
+    {
+      id: "activity-6",
+      title: "Design handoff finalized for attachments tray refresh",
+      meta: "Alex Chen moved implementation into next sprint",
+      time: "5h ago",
+    },
+  ],
+];
 
 const demoUsers = [
   {
@@ -121,9 +173,13 @@ const searchIndex: WorkspaceSearchResponse["items"] = [
   },
 ];
 
-export async function getDashboardSummary(): Promise<DashboardSummary> {
+export async function getDashboardSummary(page = 1): Promise<DashboardSummary> {
   await sleep(160);
-  return structuredClone(summary);
+  return structuredClone({
+    ...summary,
+    activity: dashboardActivity[page - 1] ?? dashboardActivity[0],
+    nextPage: dashboardActivity[page] ? page + 1 : null,
+  });
 }
 
 export async function loginWithPassword(
