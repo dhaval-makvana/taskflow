@@ -28,6 +28,17 @@ export type LoginResponse = {
   };
 };
 
+export type WorkspaceSearchResponse = {
+  items: Array<{
+    id: string;
+    title: string;
+    type: "Issue" | "Project" | "Document";
+    owner: string;
+    status: string;
+    updatedAt: string;
+  }>;
+};
+
 const summary: DashboardSummary = {
   stats: [
     { label: "Open issues", value: "128", change: "+12 this week" },
@@ -75,6 +86,41 @@ const demoUsers = [
   },
 ];
 
+const searchIndex: WorkspaceSearchResponse["items"] = [
+  {
+    id: "search-1",
+    title: "Payments API migration checklist",
+    type: "Document",
+    owner: "Priya Sharma",
+    status: "Updated",
+    updatedAt: "2h ago",
+  },
+  {
+    id: "search-2",
+    title: "Billing incident hotfix follow-up",
+    type: "Issue",
+    owner: "Sarah Kim",
+    status: "In Progress",
+    updatedAt: "32m ago",
+  },
+  {
+    id: "search-3",
+    title: "Customer workspace onboarding",
+    type: "Project",
+    owner: "Mike Johnson",
+    status: "Planned",
+    updatedAt: "1d ago",
+  },
+  {
+    id: "search-4",
+    title: "Search relevance tuning",
+    type: "Issue",
+    owner: "Alex Chen",
+    status: "Backlog",
+    updatedAt: "5d ago",
+  },
+];
+
 export async function getDashboardSummary(): Promise<DashboardSummary> {
   await sleep(160);
   return structuredClone(summary);
@@ -99,6 +145,29 @@ export async function loginWithPassword(
       role: match.role,
       workspace: match.workspace,
     },
+  };
+}
+
+export async function searchWorkspace(
+  query: string,
+): Promise<WorkspaceSearchResponse> {
+  await sleep(220);
+
+  const normalizedQuery = query.trim().toLowerCase();
+
+  if (!normalizedQuery) {
+    return {
+      items: searchIndex.slice(0, 3),
+    };
+  }
+
+  return {
+    items: searchIndex.filter((item) => {
+      return [item.title, item.owner, item.type, item.status]
+        .join(" ")
+        .toLowerCase()
+        .includes(normalizedQuery);
+    }),
   };
 }
 
