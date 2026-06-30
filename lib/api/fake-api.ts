@@ -46,6 +46,13 @@ export type WorkspaceSearchResponse = {
   }>;
 };
 
+export type CommentItem = {
+  id: string;
+  body: string;
+  author: string;
+  createdAt: string;
+};
+
 const summary: DashboardSummary = {
   stats: [
     { label: "Open issues", value: "128", change: "+12 this week" },
@@ -173,6 +180,21 @@ const searchIndex: WorkspaceSearchResponse["items"] = [
   },
 ];
 
+const commentFeed: CommentItem[] = [
+  {
+    id: "comment-1",
+    body: "Can we keep the rollout checklist in sync with support handoff before Friday?",
+    author: "Sarah Kim",
+    createdAt: "18m ago",
+  },
+  {
+    id: "comment-2",
+    body: "@Priya Sharma I pulled the incident notes into the dashboard backlog.",
+    author: "Alex Chen",
+    createdAt: "42m ago",
+  },
+];
+
 export async function getDashboardSummary(page = 1): Promise<DashboardSummary> {
   await sleep(160);
   return structuredClone({
@@ -224,6 +246,23 @@ export async function searchWorkspace(
         .toLowerCase()
         .includes(normalizedQuery);
     }),
+  };
+}
+
+export async function getComments(): Promise<CommentItem[]> {
+  await sleep(140);
+
+  return structuredClone(commentFeed);
+}
+
+export async function createComment(body: string): Promise<CommentItem> {
+  await sleep(260);
+
+  return {
+    id: `comment-${Date.now()}`,
+    body,
+    author: "Sarah Kim",
+    createdAt: "Just now",
   };
 }
 
