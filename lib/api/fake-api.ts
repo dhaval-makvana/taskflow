@@ -53,6 +53,12 @@ export type CommentItem = {
   createdAt: string;
 };
 
+export type UploadTicket = {
+  id: string;
+  fileName: string;
+  uploadUrl: string;
+};
+
 const summary: DashboardSummary = {
   stats: [
     { label: "Open issues", value: "128", change: "+12 this week" },
@@ -263,6 +269,19 @@ export async function createComment(body: string): Promise<CommentItem> {
     body,
     author: "Sarah Kim",
     createdAt: "Just now",
+  };
+}
+
+export async function createUploadTicket(
+  fileName: string,
+  size: number,
+): Promise<UploadTicket> {
+  await sleep(180);
+
+  return {
+    id: `upload-${fileName.toLowerCase().replace(/\s+/g, "-")}-${size}`,
+    fileName,
+    uploadUrl: `/uploads/${encodeURIComponent(fileName)}`,
   };
 }
 
