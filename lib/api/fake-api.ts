@@ -59,6 +59,14 @@ export type UploadTicket = {
   uploadUrl: string;
 };
 
+export type NotificationItem = {
+  id: string;
+  title: string;
+  body: string;
+  unread: boolean;
+  createdAt: string;
+};
+
 const summary: DashboardSummary = {
   stats: [
     { label: "Open issues", value: "128", change: "+12 this week" },
@@ -201,6 +209,37 @@ const commentFeed: CommentItem[] = [
   },
 ];
 
+const notifications: NotificationItem[] = [
+  {
+    id: "notification-1",
+    title: "Billing incident follow-up assigned",
+    body: "Sarah Kim assigned you to validate the customer impact summary.",
+    unread: true,
+    createdAt: "5m ago",
+  },
+  {
+    id: "notification-2",
+    title: "Dashboard rollout moved to final QA",
+    body: "Alex Chen requested a quick pass on widget copy before release.",
+    unread: true,
+    createdAt: "22m ago",
+  },
+  {
+    id: "notification-3",
+    title: "Search metrics report published",
+    body: "Priya Sharma attached the first relevance snapshot to the weekly review.",
+    unread: false,
+    createdAt: "1h ago",
+  },
+  {
+    id: "notification-4",
+    title: "Attachment policy updated",
+    body: "Upload size limits were increased for release media artifacts.",
+    unread: false,
+    createdAt: "3h ago",
+  },
+];
+
 export async function getDashboardSummary(page = 1): Promise<DashboardSummary> {
   await sleep(160);
   return structuredClone({
@@ -283,6 +322,36 @@ export async function createUploadTicket(
     fileName,
     uploadUrl: `/uploads/${encodeURIComponent(fileName)}`,
   };
+}
+
+export async function getNotificationsPage(cursor = 0): Promise<{
+  items: NotificationItem[];
+  nextCursor: number | null;
+}> {
+  await sleep(160);
+
+  const pageSize = 2;
+  const items = notifications.slice(cursor, cursor + pageSize);
+  const nextCursor = cursor + pageSize < notifications.length ? cursor + pageSize : null;
+
+  return {
+    items: structuredClone(items),
+    nextCursor,
+  };
+}
+
+export async function markNotificationRead(id: string): Promise<NotificationItem | null> {
+  await sleep(120);
+
+  const item = notifications.find((notification) => notification.id === id);
+
+  if (!item) {
+    return null;
+  }
+
+  item.unread = false;
+
+  return structuredClone(item);
 }
 
 async function sleep(ms: number) {
