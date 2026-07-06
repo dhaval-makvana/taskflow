@@ -5,9 +5,11 @@ import {
   useMutation,
   useQueryClient,
 } from "@tanstack/react-query";
-import { useEffect } from "react";
+import { useEffect, useMemo, useState } from "react";
+import { NotificationRow } from "@/components/notifications/notification-row";
 import { Button } from "@/components/ui/button";
 import { Card } from "@/components/ui/card";
+import { useWindowedList } from "@/lib/hooks/use-windowed-list";
 
 type Notification = {
   id: string;
@@ -24,6 +26,7 @@ type NotificationsResponse = {
 
 export function NotificationCenter() {
   const queryClient = useQueryClient();
+  const [scrollTop, setScrollTop] = useState(0);
   const notificationsQuery = useInfiniteQuery({
     queryKey: ["notifications"],
     initialPageParam: 0,
@@ -68,8 +71,17 @@ export function NotificationCenter() {
     },
   });
 
-  const items = notificationsQuery.data?.pages.flatMap((page) => page.items) ?? [];
+  const items = useMemo(
+    () => notificationsQuery.data?.pages.flatMap((page) => page.items) ?? [],
+    [notificationsQuery.data],
+  );
   const unreadCount = items.filter((item) => item.unread).length;
+  const windowed = useWindowedList({
+    items,
+    itemHeight: 136,
+    containerHeight: 420,
+    scrollTop,
+  });
 
   return (
     <div className="space-y-6">
@@ -91,37 +103,19 @@ export function NotificationCenter() {
       </Card>
 
       <Card>
-        <div className="space-y-4">
-          {items.map((item) => (
-            <div
+        <div
+          className="max-h-[420px] space-y-4 overflow-y-auto pr-1"
+          onScroll={(event) => setScrollTop(event.currentTarget.scrollTop)}
+        >
+          <div style={{ height: windowed.offsetTop }} />
+          {windowed.visibleItems.map((item) => (
+            <NotificationRow
               key={item.id}
-              className={`rounded-2xl border px-4 py-4 ${
-                item.unread
-                  ? "border-sky-200 bg-sky-50/70"
-                  : "border-slate-200 bg-slate-50"
-              }`}
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div>
-                  <p className="font-medium text-slate-950">{item.title}</p>
-                  <p className="mt-2 text-sm leading-6 text-slate-600">
-                    {item.body}
-                  </p>
-                  <p className="mt-3 text-xs font-medium uppercase tracking-wide text-slate-400">
-                    {item.createdAt}
-                  </p>
-                </div>
-
-                <Button
-                  type="button"
-                  className="bg-white text-slate-900 ring-1 ring-slate-200 hover:bg-slate-50"
-                  onClick={() => markReadMutation.mutate(item.id)}
-                >
-                  {item.unread ? "Mark read" : "Viewed"}
-                </Button>
-              </div>
-            </div>
+              item={item}
+              onMarkRead={(id) => markReadMutation.mutate(id)}
+            />
           ))}
+          <div style={{ height: windowed.offsetBottom }} />
         </div>
 
         <div className="mt-6 flex justify-center">
