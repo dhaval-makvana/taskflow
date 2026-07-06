@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { cookies } from "next/headers";
 import { redirect } from "next/navigation";
+import { canManageWorkspace } from "@/lib/auth/permissions";
 import { AUTH_COOKIE_NAME, parseSessionCookie } from "@/lib/auth/session";
 
 const navItems = [
@@ -9,8 +10,6 @@ const navItems = [
   { href: "/comments", label: "Comments" },
   { href: "/uploads", label: "Uploads" },
   { href: "/notifications", label: "Notifications" },
-  { href: "#projects", label: "Projects" },
-  { href: "#inbox", label: "Inbox" },
 ];
 
 export default async function AppLayout({
@@ -24,6 +23,10 @@ export default async function AppLayout({
   if (!session) {
     redirect("/login?next=/dashboard");
   }
+
+  const allowedNavItems = canManageWorkspace(session.role)
+    ? [...navItems, { href: "/settings", label: "Settings" }]
+    : navItems;
 
   return (
     <div className="min-h-screen bg-[var(--color-canvas)] text-slate-900">
@@ -39,7 +42,7 @@ export default async function AppLayout({
           </div>
 
           <nav aria-label="Primary" className="mt-10 space-y-2">
-            {navItems.map((item) => (
+            {allowedNavItems.map((item) => (
               <Link
                 key={item.label}
                 href={item.href}
